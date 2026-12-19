@@ -1,0 +1,148 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de release (ej: v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-addon:
+    name: Test & Package Blender Add-on
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile & test
+        run: |
+          python -m compileall -q blender_addon tests
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Package blender-vcam-6dof-addon.zip
+        run: |
+          mkdir -p dist
+          zip -r dist/blender-vcam-6dof-addon.zip blender_addon -x "**/__pycache__/*" "*.pyc"
+
+      - name: Upload add-on artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-addon
+          path: dist/blender-vcam-6dof-addon.zip
+
+  build-ios:
+    name: Build Unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate project and build Release
+        working-directory: ios_app
+        run: |
+          xcodegen generate
+          xcodebuild \
+            -project VCam6DOF.xcodeproj \
+            -scheme VCam6DOF \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package VCam6DOF.ipa
+        working-directory: ios_app
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/VCam6DOF.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload build/VCam6DOF.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build && zip -r -y VCam6DOF.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-ipa
+          path: ios_app/build/VCam6DOF.ipa
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-addon, build-ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download add-on artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-addon
+          path: release-assets
+
+      - name: Download IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: release-ipa
+          path: release-assets
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-assets
+        run: |
+          sha256sum VCam6DOF.ipa blender-vcam-6dof-addon.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          cat <<'EOF' > /tmp/release_notes.md
+          ## Blender VCam 6DOF
+
+          Cámara virtual 6DOF ultraligera para **Blender 4.2+ / 5.x** controlada desde **iPhone** sin streaming de video y compilada en la nube sin Mac.
+
+          ### Descargas incluidas
+          - **`VCam6DOF.ipa`**: App iOS sin firmar lista para instalar con Sideloadly o SideStore (ARKit puro, pantalla OLED negra `#000000`, icono minimalista).
+          - **`blender-vcam-6dof-addon.zip`**: Add-on para Blender 4.2+ / 5.x listo para instalar desde *Preferences → Install from Disk*.
+          - **`SHA256SUMS.txt`**: Sumas de verificación SHA-256.
+
+          ### Qué incluye
+          - Protocolo UDP fijo de **52 bytes** (`<4sBBHId3f4ff`, puerto `9000`).
+          - Conversión ARKit (Y-up) → Blender (Z-up) con `Landscape` / `Portrait`, *yaw offset*, suavizado EMA y **Clutch** sin teletransportación.
+          - Auto-descubrimiento LAN (**`AUTO`**, puerto UDP `9001`).
+          - Lente en vivo (`24 / 35 / 50 / 85 mm`), **`PLAY/PAUSE`** remoto, **`REC`** con keyframes automáticos y disparador opcional con **botón físico de volumen** (`OFF / REC / HOLD`).
+          - Bloqueo por ejes (**`Lock X / Y / Z / Rot`**) y botón **Copiar IP** en Blender.
+
+          ### Avisos legales
+          Distribuido bajo licencia **MIT** (`AS IS`, sin garantías). Consulta `LICENSE`, `NOTICE` y `SECURITY.md`.
+          EOF
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" release-assets/* --clobber
+          else
+            gh release create "$TAG_NAME" release-assets/* \
+              --title "Blender VCam 6DOF $TAG_NAME" \
+              --notes-file /tmp/release_notes.md \
+              --latest
+          fi
