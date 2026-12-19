@@ -58,7 +58,7 @@ struct ContentView: View {
             VStack(spacing: 12) {
                 // Cabecera discreta de bajo contraste
                 HStack {
-                    Text("VCAM 6DOF")
+                    Text("SENDA6D")
                         .font(.system(size: 13, weight: .semibold, design: .monospaced))
                         .foregroundColor(Color.white.opacity(0.45))
                     Spacer()

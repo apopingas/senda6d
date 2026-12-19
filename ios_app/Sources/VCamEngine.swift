@@ -23,7 +23,7 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
     @Published var statusMessage: String = "Listo"
 
     private let session = ARSession()
-    private let netQueue = DispatchQueue(label: "com.apopingas.vcam6dof.net", qos: .userInteractive)
+    private let netQueue = DispatchQueue(label: "com.apopingas.senda6d.net", qos: .userInteractive)
     private var connection: NWConnection?
     private var encoder = VCamPacketEncoder()
 

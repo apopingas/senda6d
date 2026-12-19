@@ -14,11 +14,11 @@ from .protocol import DEFAULT_PORT, DISCOVERY_PORT
 from .udp_server import UDPVCamServer, get_local_lan_ip
 
 bl_info = {
-    "name": "VCam 6DOF (iOS ARKit)",
+    "name": "Senda6D",
     "author": "apopingas",
-    "version": (1, 1, 0),
+    "version": (1, 0, 1),
     "blender": (4, 2, 0),
-    "location": "View3D > Sidebar > VCam 6DOF",
+    "location": "View3D > Sidebar > Senda6D",
     "description": "Receptor UDP de 52 bytes para cámara virtual 6DOF desde iPhone sin streaming de video",
     "category": "Camera",
 }

@@ -1,6 +1,6 @@
 # Guía de Contribución (Contributing)
 
-¡Gracias por tu interés en **Blender VCam 6DOF**!
+¡Gracias por tu interés en **Senda6D**!
 
 ## Filosofía del proyecto
 

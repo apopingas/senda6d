@@ -8,11 +8,11 @@ from . import runtime_state
 
 
 class VCAM6DOF_PT_MainPanel(bpy.types.Panel):
-    bl_label = "VCam 6DOF"
+    bl_label = "Senda6D"
     bl_idname = "VCAM6DOF_PT_main_panel"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "VCam 6DOF"
+    bl_category = "Senda6D"
 
     def draw(self, context: bpy.types.Context) -> None:
         layout = self.layout

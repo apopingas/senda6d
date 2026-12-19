@@ -4,6 +4,20 @@ Todos los cambios notables de **Blender VCam 6DOF** se documentan en este archiv
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.0.1] - 2026-12-19
+
+### Cambiado
+- **Rebranding completo a `Senda6D`** (nombre original y libre de conflictos de marca):
+  - Repositorio renombrado a `apopingas/senda6d`.
+  - Bundle ID actualizado a `com.apopingas.senda6d`.
+  - Manifiesto de Blender actualizado a `id = "senda6d"`, `name = "Senda6D"`.
+  - Artefactos renombrados a `Senda6D.ipa` y `senda6d-blender-addon.zip`.
+
+### Agregado
+- `ios_app/Sources/PrivacyInfo.xcprivacy` (Required Reason API `UserDefaults` `CA92.1` + `NSPrivacyTracking = false`).
+- `ITSAppUsesNonExemptEncryption = false` en `Info.plist`.
+- `PRIVACY.md` listo para enlazar como URL de Política de Privacidad en App Store Connect.
+
 ## [1.0.0] - 2026-12-19
 
 ### Agregado

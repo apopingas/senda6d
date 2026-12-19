@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-ipa:
-    name: Build Unsigned iOS IPA
+    name: Build Unsigned Senda6D IPA
     runs-on: macos-latest
 
     steps:
@@ -37,8 +37,8 @@ jobs:
         working-directory: ios_app
         run: |
           xcodebuild \
-            -project VCam6DOF.xcodeproj \
-            -scheme VCam6DOF \
+            -project Senda6D.xcodeproj \
+            -scheme Senda6D \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
@@ -47,20 +47,20 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Package VCam6DOF.ipa
+      - name: Package Senda6D.ipa
         working-directory: ios_app
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/VCam6DOF.app"
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Senda6D.app"
           test -d "$APP_PATH"
-          rm -rf build/Payload build/VCam6DOF.ipa
+          rm -rf build/Payload build/Senda6D.ipa
           mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/
-          cd build && zip -r -y VCam6DOF.ipa Payload
-          ls -lh VCam6DOF.ipa
+          cd build && zip -r -y Senda6D.ipa Payload
+          ls -lh Senda6D.ipa
 
-      - name: Upload VCam6DOF.ipa artifact
+      - name: Upload Senda6D.ipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VCam6DOF-IPA
-          path: ios_app/build/VCam6DOF.ipa
+          name: Senda6D-IPA
+          path: ios_app/build/Senda6D.ipa
           retention-days: 30

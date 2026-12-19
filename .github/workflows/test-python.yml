@@ -29,22 +29,22 @@ jobs:
         run: python -m compileall -q blender_addon tests
 
       - name: Validate blender_manifest.toml
-        run: python -c "import tomllib; m=tomllib.load(open('blender_addon/blender_manifest.toml','rb')); assert m['id']=='blender_vcam_6dof'; print(m)"
+        run: python -c "import tomllib; m=tomllib.load(open('blender_addon/blender_manifest.toml','rb')); assert m['id']=='senda6d'; print(m)"
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Package Blender add-on ZIP
+      - name: Package Senda6D Blender add-on ZIP
         run: |
           rm -rf dist && mkdir -p dist
-          zip -r dist/blender-vcam-6dof-addon.zip blender_addon -x "**/__pycache__/*" "*.pyc"
-          ls -lh dist/blender-vcam-6dof-addon.zip
+          zip -r dist/senda6d-blender-addon.zip blender_addon -x "**/__pycache__/*" "*.pyc"
+          ls -lh dist/senda6d-blender-addon.zip
 
-      - name: Upload Blender add-on ZIP artifact
+      - name: Upload Senda6D Blender add-on ZIP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Blender-Addon-ZIP
-          path: dist/blender-vcam-6dof-addon.zip
+          name: Senda6D-Addon-ZIP
+          path: dist/senda6d-blender-addon.zip
           retention-days: 30
 
   blender-headless:

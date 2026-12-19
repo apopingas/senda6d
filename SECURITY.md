@@ -8,7 +8,7 @@
 
 ## Alcance y modelo de red
 
-- **VCam 6DOF** está diseñado exclusivamente para usarse dentro de una **red local (LAN / Wi-Fi) de confianza**.
+- **Senda6D** está diseñado exclusivamente para usarse dentro de una **red local (LAN / Wi-Fi) de confianza**.
 - Los paquetes UDP (puerto `9000` para telemetría 6DOF y puerto `9001` para auto-descubrimiento LAN) **no están cifrados** para mantener latencia mínima y consumo térmico bajo.
 - **No expongas** los puertos UDP `9000` ni `9001` a Internet ni mediante *port forwarding* en tu router.
 - La app de iOS **no graba, no almacena y no transmite video**; solo envía coordenadas 6DOF (posición, rotación, flags y distancia focal).

@@ -1,4 +1,4 @@
-name: VCam6DOF
+name: Senda6D
 options:
   bundleIdPrefix: com.apopingas
   deploymentTarget:
@@ -12,7 +12,7 @@ settings:
     CODE_SIGNING_ALLOWED: "NO"
     ENABLE_BITCODE: "NO"
 targets:
-  VCam6DOF:
+  Senda6D:
     type: application
     platform: iOS
     deploymentTarget: "16.0"
@@ -22,9 +22,10 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: VCam 6DOF
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "2"
+        CFBundleDisplayName: Senda6D
+        CFBundleShortVersionString: "1.0.1"
+        CFBundleVersion: "3"
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: ""
         UIRequiresFullScreen: true
@@ -35,11 +36,11 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: "ARKit necesita acceso a la cámara exclusivamente para rastrear la posición y rotación 6DOF. No se graba ni se transmite video."
-        NSLocalNetworkUsageDescription: "VCam 6DOF envía paquetes UDP de 52 bytes por Wi-Fi local hacia Blender en tu PC."
+        NSLocalNetworkUsageDescription: "Senda6D envía paquetes UDP de 52 bytes por Wi-Fi local hacia tu computadora."
     settings:
       base:
-        PRODUCT_NAME: VCam6DOF
-        PRODUCT_BUNDLE_IDENTIFIER: com.apopingas.vcam6dof
+        PRODUCT_NAME: Senda6D
+        PRODUCT_BUNDLE_IDENTIFIER: com.apopingas.senda6d
         GENERATE_INFOPLIST_FILE: "NO"
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: "NO"
