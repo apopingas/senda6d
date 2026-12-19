@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seguridad y Transparencia — Senda6D</title>
+  <meta name="description" content="Permisos de iOS, verificación SHA-256, política de fondos de Vaki y registro público auditable de Senda6D." />
+  <link rel="icon" href="./assets/app-icon.png" type="image/png" />
+  <meta name="theme-color" content="#0c0c0e" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Senda6D inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+          <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Senda6D</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <div class="nav-wrap" id="nav-wrap">
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a href="./index.html#como-funciona" data-i18n="nav.how">Cómo funciona</a>
+          <a href="./index.html#descargas" data-i18n="nav.downloads">Descargas</a>
+          <a href="./transparencia.html#seguridad" aria-current="page" data-i18n="nav.security">Seguridad</a>
+          <a href="./index.html#apoyar" data-i18n="nav.support">Apoyar</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-toggle" role="group" aria-label="Idioma">
+            <button type="button" data-lang-btn="es" class="is-active" aria-pressed="true">ES</button>
+            <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+          </div>
+          <a class="header-repo-btn" href="https://github.com/apopingas/senda6d" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+              <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+            </svg>
+            <span data-i18n="nav.repo">GitHub</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="section-index" data-i18n="tr.eyebrow">Seguridad, privacidad y fondos</div>
+        <h1 data-i18n="tr.title">Transparencia verificable.</h1>
+        <p class="lead" data-i18n="tr.lead">
+          Documentación clara de qué permisos usa Senda6D, qué no hace la app y cómo se registra cada aporte real en Vaki.
+        </p>
+        <div class="page-jump">
+          <a href="#seguridad">Seguridad y permisos</a>
+          <a href="#transparencia">Fondos en Vaki y registro público</a>
+          <a href="./index.html">← Volver al inicio</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- #seguridad -->
+    <section class="section" id="seguridad">
+      <div class="container">
+        <div class="section-index">01 / Seguridad y privacidad</div>
+        <h2>Permisos reales y verificación de descargas.</h2>
+
+        <div class="spec-table-wrap" style="margin-top: 24px;">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Permiso / Clave</th>
+                <th>Archivo</th>
+                <th>Uso real en la app</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>NSCameraUsageDescription</td>
+                <td class="mono-cell">ios_app/project.yml</td>
+                <td class="dim-cell">Permite que ARKit calcule posición y rotación 6DOF en memoria. No se graba, guarda ni transmite video.</td>
+              </tr>
+              <tr>
+                <td>NSLocalNetworkUsageDescription</td>
+                <td class="mono-cell">ios_app/project.yml</td>
+                <td class="dim-cell">Permite enviar datagramas UDP de 52 bytes a la IP local (puerto 9000) y descubrir el equipo (puerto 9001).</td>
+              </tr>
+              <tr>
+                <td>NSPrivacyTracking = false</td>
+                <td class="mono-cell">PrivacyInfo.xcprivacy</td>
+                <td class="dim-cell">Declara cero rastreo y cero tipos de datos personales recopilados (Data Not Collected).</td>
+              </tr>
+              <tr>
+                <td>UserDefaults (CA92.1)</td>
+                <td class="mono-cell">PrivacyInfo.xcprivacy</td>
+                <td class="dim-cell">Guarda localmente la IP, puerto, frecuencia (30/60 Hz) y modo del botón de volumen. Nunca sale del iPhone.</td>
+              </tr>
+              <tr>
+                <td>ITSAppUsesNonExemptEncryption</td>
+                <td class="mono-cell">false</td>
+                <td class="dim-cell">El tráfico UDP local no utiliza cifrado propietario; no expongas los puertos 9000/9001 a Internet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-grid">
+          <div class="panel">
+            <h3>Qué no incluye Senda6D</h3>
+            <ul class="info-list">
+              <li>Sin cuentas, registro ni inicio de sesión.</li>
+              <li>Sin anuncios ni SDKs de analítica o telemetría de terceros.</li>
+              <li>Sin servidores en la nube ni almacenamiento remoto.</li>
+              <li>Sin grabación de audio ni captura o envío de imágenes.</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Verificación y sideloading</h3>
+            <ul class="info-list">
+              <li>Cada release incluye <code class="mono">SHA256SUMS.txt</code> para comprobar integridad de <code class="mono">Senda6D.ipa</code> y <code class="mono">senda6d-blender-addon.zip</code>.</li>
+              <li>Los binarios se generan en GitHub Actions desde este mismo repositorio (<code class="mono">apopingas/senda6d</code>).</li>
+              <li>En Windows, permite únicamente tráfico UDP entrante en el puerto <code class="mono">9000</code> (y <code class="mono">9001</code> para <code class="mono">AUTO</code>) en redes privadas.</li>
+              <li>Mientras la app no esté firmada en la App Store, el sideloading con Sideloadly o SideStore requiere renovar la firma gratuita cada 7 días.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="audit-links">
+          <a class="text-link" href="https://github.com/apopingas/senda6d/actions" target="_blank" rel="noopener">Ver workflows en GitHub Actions →</a>
+          <a class="text-link" href="https://github.com/apopingas/senda6d/blob/main/PRIVACY.md" target="_blank" rel="noopener">Leer PRIVACY.md →</a>
+          <a class="text-link" href="https://github.com/apopingas/senda6d/blob/main/SECURITY.md" target="_blank" rel="noopener">Leer SECURITY.md →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- #transparencia -->
+    <section class="section" id="transparencia">
+      <div class="container">
+        <div class="section-index">02 / Fondos en Vaki</div>
+        <h2>Registro público auditable.</h2>
+
+        <p class="lead" style="margin-top: 12px;">
+          De <strong>$0.00 a $100.00 USD netos</strong> se destina exclusivamente a pagar el <strong>Apple Developer Program</strong> para publicar Senda6D firmada y gratis para todos en la App Store. Cualquier monto <strong>por encima de $100.00 USD</strong> queda para el creador como agradecimiento y soporte al mantenimiento del proyecto.
+        </p>
+
+        <p style="margin-top: 12px; font-size: 13.5px; color: var(--text-muted); max-width: 72ch;">
+          Los aportes recibidos en Colombia a través de Vaki (PSE, Nequi, tarjeta) entran en <strong>COP</strong> y sufren conversión de moneda y comisiones de pasarela. Por eso el registro muestra tanto el <strong>monto bruto original</strong> como el <strong>neto real recibido en USD</strong>.
+        </p>
+
+        <div class="kpi-row">
+          <div class="kpi-cell">
+            <span>Total neto verificado</span>
+            <strong id="kpi-net">$0.00 USD</strong>
+          </div>
+          <div class="kpi-cell">
+            <span>Equivalente bruto</span>
+            <strong id="kpi-gross">$0.00 USD</strong>
+          </div>
+          <div class="kpi-cell">
+            <span>Aportes registrados</span>
+            <strong id="kpi-count">0</strong>
+          </div>
+          <div class="kpi-cell">
+            <span>Última actualización</span>
+            <strong id="kpi-updated">Sin aportes</strong>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom: 12px;">Aportes verificados</h3>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Alias</th>
+                <th>Plataforma</th>
+                <th>Monto bruto</th>
+                <th>Neto USD</th>
+                <th>Nota</th>
+              </tr>
+            </thead>
+            <tbody id="donations-tbody">
+              <tr>
+                <td colspan="6" class="empty-state">Aún no hay aportes registrados. El saldo verificado es $0.00 / $100.00 USD.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin: 28px 0 12px;">Gastos y comprobantes</h3>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Concepto</th>
+                <th>Monto USD</th>
+                <th>Comprobante</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-tbody">
+              <tr>
+                <td colspan="4" class="empty-state">Sin gastos aún. El recibo del Apple Developer Program se publicará aquí al llegar a $100.00 USD netos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="audit-links">
+          <a class="text-link" id="ledger-history-link" href="https://github.com/apopingas/senda6d/commits/main/docs/data/donations.json" target="_blank" rel="noopener">Ver historial de commits de donations.json →</a>
+          <a class="text-link" id="vaki-campaign-link" style="display: none;" target="_blank" rel="noopener">Contrastar en la campaña de Vaki →</a>
+          <a class="text-link" href="./index.html#apoyar">Volver al bloque de apoyo</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="https://github.com/apopingas/senda6d" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/apopingas/senda6d/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer.license">Licencia MIT</a>
+        <a href="./index.html">Inicio</a>
+        <a href="https://github.com/apopingas/senda6d/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-i18n="footer.privacy">Privacidad</a>
+      </div>
+      <div class="footer-meta">Senda6D · apopingas · com.apopingas.senda6d</div>
+    </div>
+  </footer>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/i18n.js"></script>
+  <script src="./js/diagrams.js"></script>
+  <script src="./js/donations.js"></script>
+</body>
+</html>

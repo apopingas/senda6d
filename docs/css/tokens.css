@@ -1,0 +1,49 @@
+/* Senda6D — Design Tokens
+ * La app iOS usa Color.black / Color.white.opacity / Color.red (sistema),
+ * por lo que aplicamos la paleta sobria de hardware de cámara:
+ * grafito mate, zinc visor, papel suave, gris técnico y rojo tally (solo REC).
+ */
+
+:root {
+  /* Superficies */
+  --bg: #0c0c0e;
+  --surface: #141417;
+  --surface-elevated: #1a1a1f;
+  --surface-oled: #050506;
+
+  /* Líneas y divisores */
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --reticle: rgba(255, 255, 255, 0.22);
+
+  /* Tintas */
+  --text: #ededeb;
+  --text-secondary: #b4b4ba;
+  --text-muted: #8b8b92;
+  --text-dim: #63636a;
+
+  /* Acento único: rojo tally (solo para estado REC / activo en vivo) */
+  --tally: #d93832;
+  --tally-soft: rgba(217, 56, 50, 0.16);
+  --tally-border: rgba(217, 56, 50, 0.45);
+
+  /* Tipografías */
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Escala */
+  --max-w: 1120px;
+  --gutter: clamp(18px, 4vw, 36px);
+  --header-h: 58px;
+
+  /* Radios técnicos sobrios */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+
+  /* Movimiento */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+}

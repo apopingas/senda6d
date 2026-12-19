@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Senda6D — Cámara virtual 6DOF para Blender desde iPhone</title>
+  <meta name="description" content="Convierte tu iPhone en una cámara en mano 6DOF para Blender 4.2+ / 5.x vía ARKit y UDP local de 52 bytes. Sin streaming de video, sin suscripciones y compilada en GitHub Actions." />
+  <link rel="icon" href="./assets/app-icon.png" type="image/png" />
+
+  <!-- OpenGraph / Twitter -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Senda6D — Cámara virtual 6DOF para Blender desde iPhone" />
+  <meta property="og:description" content="ARKit puro, UDP local de 52 bytes, pantalla OLED negra y compilación sin Mac en GitHub Actions. Código abierto bajo licencia MIT." />
+  <meta property="og:url" content="https://apopingas.github.io/senda6d/" />
+  <meta property="og:image" content="https://apopingas.github.io/senda6d/assets/app-icon.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Senda6D" />
+  <meta name="twitter:description" content="Cámara virtual 6DOF ultraligera para iPhone y Blender 4.2+ / 5.x." />
+  <meta name="twitter:image" content="https://apopingas.github.io/senda6d/assets/app-icon.png" />
+  <meta name="theme-color" content="#0c0c0e" />
+
+  <!-- Typography: IBM Plex Sans + IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Senda6D inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+          <path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Senda6D</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+
+      <div class="nav-wrap" id="nav-wrap">
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a href="#como-funciona" data-i18n="nav.how">Cómo funciona</a>
+          <a href="#descargas" data-i18n="nav.downloads">Descargas</a>
+          <a href="./transparencia.html#seguridad" data-i18n="nav.security">Seguridad</a>
+          <a href="#apoyar" data-i18n="nav.support">Apoyar</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-toggle" role="group" aria-label="Idioma">
+            <button type="button" data-lang-btn="es" class="is-active" aria-pressed="true">ES</button>
+            <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+          </div>
+          <a class="header-repo-btn" href="https://github.com/apopingas/senda6d" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+              <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+            </svg>
+            <span data-i18n="nav.repo">GitHub</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="descargas">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="tally-dot is-pulsing" aria-hidden="true"></span>
+            <span data-i18n="hero.eyebrow">Cámara virtual 6DOF · iOS + Blender</span>
+          </div>
+
+          <h1 data-i18n="hero.title">Tu iPhone como cámara en mano para Blender.</h1>
+
+          <p class="hero-sub" data-i18n="hero.sub">
+            Rastreo 6DOF con ARKit puro y UDP local de 52 bytes. Sin suscripciones, sin streaming de video y pensado para mantener el teléfono frío.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="btn-download-both">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16" />
+              </svg>
+              <span data-i18n="hero.btn_both">Descargar app + add-on</span>
+            </button>
+
+            <a class="btn btn-secondary" href="https://github.com/apopingas/senda6d" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+              <span data-i18n="hero.btn_repo">Ver repositorio</span>
+            </a>
+          </div>
+
+          <div class="hero-alt-links">
+            <a id="link-only-ipa" href="https://github.com/apopingas/senda6d/releases/latest" target="_blank" rel="noopener" data-i18n="hero.only_ipa">Solo Senda6D.ipa</a>
+            <span aria-hidden="true">·</span>
+            <a id="link-only-addon" href="https://github.com/apopingas/senda6d/releases/latest" target="_blank" rel="noopener" data-i18n="hero.only_addon">Solo add-on de Blender</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/apopingas/senda6d/releases/latest" target="_blank" rel="noopener">Releases</a>
+          </div>
+
+          <!-- Compact tray opened on download -->
+          <div class="download-tray" id="download-tray" aria-live="polite">
+            <div class="download-tray-head">
+              <span id="download-tray-title">Release v1.0.1</span>
+              <button type="button" class="download-tray-close" id="download-tray-close" aria-label="Cerrar">×</button>
+            </div>
+            <p class="download-tray-note" data-i18n="hero.tray_note">
+              Si el navegador bloquea la segunda descarga automática, usa los enlaces directos:
+            </p>
+            <div class="download-tray-list" id="download-tray-list"></div>
+          </div>
+
+          <div class="hero-specs" aria-label="Especificaciones reales">
+            <span><strong id="hero-version">v1.0.1</strong></span>
+            <span><strong>52 B</strong> UDP :9000</span>
+            <span><strong>30/60 Hz</strong> ARKit</span>
+            <span><strong>Blender</strong> 4.2+ / 5.x</span>
+            <span><strong>iOS</strong> 16+</span>
+            <span><strong>MIT</strong> Open Source</span>
+          </div>
+        </div>
+
+        <!-- Animated Camera Viewfinder -->
+        <div class="viewfinder-shell" aria-label="Visor interactivo de cámara virtual">
+          <div class="vf-header">
+            <span class="vf-rec"><span class="tally-dot is-pulsing" aria-hidden="true"></span>REC · STBY</span>
+            <span>52B UDP / 60HZ</span>
+          </div>
+          <div class="vf-stage">
+            <canvas class="vf-canvas" id="vf-canvas"></canvas>
+            <span class="vf-corner vf-tl" aria-hidden="true"></span>
+            <span class="vf-corner vf-tr" aria-hidden="true"></span>
+            <span class="vf-corner vf-bl" aria-hidden="true"></span>
+            <span class="vf-corner vf-br" aria-hidden="true"></span>
+          </div>
+          <div class="vf-footer">
+            <div class="vf-readout">
+              <span id="vf-coords">X +0.00m  Y 0.00m  Z 1.50m</span>
+            </div>
+            <span>35MM · LAN</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 / Architecture + UDP 52B Inspector -->
+    <section class="section" id="como-funciona">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-index" data-i18n="how.index">01 / Arquitectura</div>
+            <h2 data-i18n="how.title">Tres piezas simples, 52 bytes por fotograma.</h2>
+          </div>
+          <p class="lead" data-i18n="how.lead">
+            Sin servidor intermedio ni codecs de video. El iPhone envía únicamente posición, rotación, flags y lente en formato binario Little-Endian.
+          </p>
+        </div>
+
+        <div class="udp-flow-box" data-reveal>
+          <svg class="udp-flow-svg" viewBox="0 0 880 120" fill="none" aria-label="Flujo iPhone a Wi-Fi a Blender">
+            <!-- Node 1: iPhone -->
+            <rect x="10" y="20" width="210" height="80" rx="4" fill="#0c0c0e" stroke="rgba(255,255,255,0.2)" />
+            <text x="26" y="47" fill="#ededeb" font-family="IBM Plex Mono, monospace" font-size="13">iPhone · Senda6D</text>
+            <text x="26" y="68" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="11">ARSession puro (sin 3D)</text>
+            <text x="26" y="86" fill="#63636a" font-family="IBM Plex Mono, monospace" font-size="10">NWConnection · UDP</text>
+
+            <!-- Line 1 -->
+            <line x1="220" y1="60" x2="335" y2="60" stroke="rgba(255,255,255,0.18)" stroke-dasharray="4 4" />
+            <rect x="240" y="54" width="28" height="12" rx="2" fill="#ededeb">
+              <animate attributeName="x" from="220" to="315" dur="1.8s" repeatCount="indefinite" />
+            </rect>
+
+            <!-- Node 2: LAN Wi-Fi -->
+            <rect x="335" y="20" width="210" height="80" rx="4" fill="#0c0c0e" stroke="rgba(255,255,255,0.2)" />
+            <text x="351" y="47" fill="#ededeb" font-family="IBM Plex Mono, monospace" font-size="13">Wi-Fi Local (LAN)</text>
+            <text x="351" y="68" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="11">Puerto 9000 · 52 bytes</text>
+            <text x="351" y="86" fill="#63636a" font-family="IBM Plex Mono, monospace" font-size="10">Beacon :9001 (AUTO)</text>
+
+            <!-- Line 2 -->
+            <line x1="545" y1="60" x2="660" y2="60" stroke="rgba(255,255,255,0.18)" stroke-dasharray="4 4" />
+            <rect x="565" y="54" width="28" height="12" rx="2" fill="#ededeb">
+              <animate attributeName="x" from="545" to="640" dur="1.8s" begin="0.45s" repeatCount="indefinite" />
+            </rect>
+
+            <!-- Node 3: Blender -->
+            <rect x="660" y="20" width="210" height="80" rx="4" fill="#0c0c0e" stroke="rgba(255,255,255,0.2)" />
+            <text x="676" y="47" fill="#ededeb" font-family="IBM Plex Mono, monospace" font-size="13">Blender 4.2+ / 5.x</text>
+            <text x="676" y="68" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="11">Hilo daemon + Lock</text>
+            <text x="676" y="86" fill="#63636a" font-family="IBM Plex Mono, monospace" font-size="10">bpy.app.timers · 60 Hz</text>
+          </svg>
+
+          <!-- Interactive 52-byte packet inspector -->
+          <div class="packet-strip" id="packet-strip" role="tablist" aria-label="Campos del paquete UDP de 52 bytes"></div>
+
+          <div class="packet-detail" role="tabpanel">
+            <div class="packet-detail-meta" id="packet-detail-meta">magic · 4s (4 B) · offset 0..3</div>
+            <div class="packet-detail-desc" id="packet-detail-desc">Firma fija b'BCAM'. Descarta cualquier datagrama ajeno que llegue al puerto UDP 9000.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / Interactive Clutch Demo + Y-up -> Z-up -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-index" data-i18n="clutch.index">02 / Mecánica y ejes</div>
+            <h2 data-i18n="clutch.title">Camina sin teletransportar la cámara.</h2>
+          </div>
+          <p class="lead" data-i18n="clutch.lead">
+            Suelta Clutch para congelar la cámara virtual, retrocede en tu habitación y vuelve a pulsarlo para seguir avanzando desde el mismo punto.
+          </p>
+        </div>
+
+        <div class="lab-grid" data-reveal>
+          <!-- Clutch simulation -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Demo interactiva de Clutch</h3>
+              <span class="panel-tag">math_utils.py</span>
+            </div>
+
+            <div class="clutch-canvas-wrap">
+              <canvas class="clutch-canvas" id="clutch-canvas"></canvas>
+            </div>
+
+            <div class="clutch-controls">
+              <button type="button" class="clutch-btn" id="clutch-btn" data-i18n="clutch.btn_hold">Mantén Clutch</button>
+
+              <div class="slider-wrap">
+                <div class="slider-label">
+                  <span data-i18n="clutch.slider">Posición física en la habitación</span>
+                  <span>0.0 – 3.0 m</span>
+                </div>
+                <input class="tech-slider" id="room-slider" type="range" min="0" max="3" step="0.02" value="0" aria-label="Posición física en la habitación" />
+              </div>
+
+              <button type="button" class="mini-btn" id="clutch-reset" data-i18n="clutch.reset">Reiniciar</button>
+            </div>
+
+            <div class="clutch-readout">
+              <div class="readout-cell">
+                <span>iPhone</span>
+                <strong id="out-phone">0.00 m</strong>
+              </div>
+              <div class="readout-cell">
+                <span>Cámara Blender</span>
+                <strong id="out-cam">0.00 m</strong>
+              </div>
+              <div class="readout-cell">
+                <span>Estado</span>
+                <strong id="out-state">CONGELADA</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Axis conversion diagram -->
+          <div class="panel">
+            <div class="panel-head">
+              <h3>ARKit (Y-up) → Blender (Z-up)</h3>
+              <span class="panel-tag">mano derecha</span>
+            </div>
+
+            <svg class="axes-svg" viewBox="0 0 360 155" fill="none" aria-label="Conversión de ejes ARKit Y-up a Blender Z-up">
+              <!-- ARKit -->
+              <text x="20" y="24" fill="#ededeb" font-family="IBM Plex Mono, monospace" font-size="11">ARKit (Y-up)</text>
+              <line x1="78" y1="115" x2="78" y2="52" stroke="#ededeb" stroke-width="1.35" />
+              <text x="72" y="45" fill="#ededeb" font-family="IBM Plex Mono, monospace" font-size="10">+Y</text>
+              <line x1="78" y1="115" x2="132" y2="115" stroke="#8b8b92" stroke-width="1.35" />
+              <text x="136" y="119" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="10">+X</text>
+              <line x1="78" y1="115" x2="110" y2="85" stroke="#63636a" stroke-width="1.35" stroke-dasharray="3 2" />
+              <text x="114" y="84" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="10">-Z</text>
+
+              <!-- Arrow -->
+              <line x1="162" y1="90" x2="198" y2="90" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" />
+              <path d="M192 85l6 5-6 5" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" />
+              <text x="163" y="79" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="9">+90° X</text>
+
+              <!-- Blender -->
+              <text x="220" y="24" fill="#ededeb" font-family="IBM Plex Mono, monospace" font-size="11">Blender (Z-up)</text>
+              <line x1="278" y1="115" x2="278" y2="52" stroke="#ededeb" stroke-width="1.35" />
+              <text x="272" y="45" fill="#ededeb" font-family="IBM Plex Mono, monospace" font-size="10">+Z</text>
+              <line x1="278" y1="115" x2="332" y2="115" stroke="#8b8b92" stroke-width="1.35" />
+              <text x="336" y="119" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="10">+X</text>
+              <line x1="278" y1="115" x2="310" y2="85" stroke="#63636a" stroke-width="1.35" stroke-dasharray="3 2" />
+              <text x="314" y="84" fill="#8b8b92" font-family="IBM Plex Mono, monospace" font-size="10">+Y</text>
+            </svg>
+
+            <div class="formula-list">
+              <div class="formula-row"><strong>pos</strong> = Vector((px, -pz, py))</div>
+              <div class="formula-row"><strong>rot</strong> = Q((1,0,0), π/2) @ Q((qw, qx, qy, qz))</div>
+              <div class="formula-row"><strong>portrait</strong> = rot @ Q((0,0,1), -π/2)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / Thermal Spec Sheet -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <div class="section-index" data-i18n="thermal.index">03 / Hoja térmica</div>
+            <h2 data-i18n="thermal.title">Lo que decidimos no meter.</h2>
+          </div>
+          <p class="lead" data-i18n="thermal.lead">
+            No transmitir el viewport de Blender al iPhone ni usar ARView o RealityKit es una decisión técnica: menos calor, más batería y latencia por debajo de 3 ms en Wi-Fi local.
+          </p>
+        </div>
+
+        <div class="spec-table-wrap" data-reveal>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Decisión</th>
+                <th>Configuración exacta en Senda6D</th>
+                <th>Efecto en calor y batería</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sin motor 3D ni vista previa</td>
+                <td class="mono-cell">ARSession directo (sin ARView / RealityKit / ARSCNView)</td>
+                <td class="dim-cell">Elimina el renderizado GPU del feed de cámara en pantalla.</td>
+              </tr>
+              <tr>
+                <td>Resolución mínima ARKit</td>
+                <td class="mono-cell">Menor área en supportedVideoFormats</td>
+                <td class="dim-cell">Reduce el trabajo del ISP/NPU en el teléfono.</td>
+              </tr>
+              <tr>
+                <td>Extras AR desactivados</td>
+                <td class="mono-cell">planeDetection=[] · environmentTexturing=.none · lightEstimation=false</td>
+                <td class="dim-cell">Evita construir mallas y mapas de luz innecesarios.</td>
+              </tr>
+              <tr>
+                <td>Interfaz OLED negra</td>
+                <td class="mono-cell">Color.black (#000000) + bajo contraste</td>
+                <td class="dim-cell">Los píxeles negros permanecen apagados en paneles OLED.</td>
+              </tr>
+              <tr>
+                <td>Frecuencia ajustable</td>
+                <td class="mono-cell">30 Hz / 60 Hz · buffer estático de 52 B</td>
+                <td class="dim-cell">A 30 Hz se reduce a la mitad el uso de Wi-Fi. Cero JSON.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note-grid" data-reveal>
+          <div class="note-item">
+            <h3>Por qué no hay streaming de video al iPhone</h3>
+            <p>Codificar y decodificar vídeo en tiempo real añade latencia, calienta el iPhone y agota la batería. En escritorio ya tienes el monitor de Blender frente a ti.</p>
+          </div>
+          <div class="note-item">
+            <h3>Qué sí incluye cuando grabas</h3>
+            <p>Clutch sin saltos, bloqueos por eje (Lock X/Y/Z/Rot), lentes rápidos (24/35/50/85 mm), Play/Pause remoto, auto-descubrimiento LAN y botón de volumen opcional.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / Short Security Bridge -->
+    <section class="section">
+      <div class="container" data-reveal>
+        <div class="section-head">
+          <div>
+            <div class="section-index" data-i18n="sec.index">04 / Privacidad</div>
+            <h2 data-i18n="sec.title">Red local, código abierto y cero video guardado.</h2>
+          </div>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-item">
+            <div class="trust-item-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+                <path d="M5 12.55a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 20h.01" />
+              </svg>
+              <h3 data-i18n="sec.item1_t">Solo red local</h3>
+            </div>
+            <p data-i18n="sec.item1_d">Sin cuentas, sin login y sin servidores externos. Los paquetes van directo de tu iPhone a tu PC por UDP.</p>
+          </div>
+
+          <div class="trust-item">
+            <div class="trust-item-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+                <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" />
+              </svg>
+              <h3 data-i18n="sec.item2_t">Código auditable</h3>
+            </div>
+            <p data-i18n="sec.item2_d">Los binarios se compilan en GitHub Actions desde este mismo repositorio con sumas SHA-256 verificables.</p>
+          </div>
+
+          <div class="trust-item">
+            <div class="trust-item-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+                <path d="M12 3 4 7v5c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V7l-8-4Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <h3 data-i18n="sec.item3_t">Sin video guardado</h3>
+            </div>
+            <p data-i18n="sec.item3_d">ARKit estima la pose en memoria dentro del teléfono. Ningún fotograma de cámara se graba ni sale del dispositivo.</p>
+          </div>
+        </div>
+
+        <a class="text-link" href="./transparencia.html#seguridad">
+          <span data-i18n="sec.link">Ver informe completo de seguridad y permisos</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 05 / Vaki Donation Block -->
+    <section class="section" id="apoyar">
+      <div class="container vaki-layout" data-reveal>
+        <div>
+          <div class="section-index" data-i18n="vaki.index">05 / Apoyo voluntario</div>
+          <h2 data-i18n="vaki.title">Publicar Senda6D firmada y gratis en la App Store.</h2>
+          <p class="lead" style="margin-top: 14px;" data-i18n="vaki.lead">
+            La meta anual del Apple Developer Program cuesta $100 USD. Recaudamos vía Vaki (acepta PSE, Nequi en Colombia y tarjetas internacionales) para evitar que los usuarios tengan que renovar el archivo cada 7 días.
+          </p>
+        </div>
+
+        <div class="vaki-card">
+          <div class="vaki-numbers">
+            <div class="vaki-amount" id="vaki-amount">$0.00 <small>/ $100.00 USD</small></div>
+            <div class="vaki-pct" id="vaki-pct">0.0%</div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="vaki-bar"></div>
+          </div>
+
+          <div class="vaki-meta" id="vaki-meta">$0.00 / $100.00 USD · 0 aportes registrados</div>
+
+          <div class="vaki-cta-row">
+            <a class="btn btn-disabled" data-vaki-btn aria-disabled="true" data-i18n="vaki.btn_soon">Campaña en Vaki próximamente</a>
+          </div>
+
+          <p class="vaki-disclosure">
+            <span data-i18n="vaki.disclosure">Todo lo recaudado hasta llegar a $100 USD se destina exclusivamente a pagar la publicación de la app firmada y gratis para todos. Si se supera esa meta, el excedente se usa como apoyo directo al creador para agradecer y seguir manteniendo el proyecto.</span>
+            <a href="./transparencia.html#transparencia" data-i18n="vaki.policy_link">Ver política completa, registro real y seguridad</a> →
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="https://github.com/apopingas/senda6d" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/apopingas/senda6d/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer.license">Licencia MIT</a>
+        <a href="./transparencia.html#seguridad" data-i18n="footer.security">Seguridad</a>
+        <a href="./transparencia.html#transparencia" data-i18n="footer.transparency">Transparencia</a>
+        <a href="https://github.com/apopingas/senda6d/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-i18n="footer.privacy">Privacidad</a>
+      </div>
+      <div class="footer-meta">Senda6D · apopingas · com.apopingas.senda6d</div>
+    </div>
+  </footer>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/i18n.js"></script>
+  <script src="./js/diagrams.js"></script>
+  <script src="./js/downloads.js"></script>
+  <script src="./js/donations.js"></script>
+</body>
+</html>
