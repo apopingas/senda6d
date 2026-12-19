@@ -26,10 +26,14 @@ PACKET_SIZE = PACKET_STRUCT.size  # 52 bytes exactos
 MAGIC = b"BCAM"
 PROTOCOL_VERSION = 1
 DEFAULT_PORT = 9000
+DISCOVERY_PORT = 9001
+DISCOVERY_REQUEST = b"BCAM_DISCOVER"
+DISCOVERY_PREFIX = b"BCAM_BEACON"
 
 FLAG_REC = 0x01
 FLAG_CLUTCH = 0x02
 FLAG_RECENTER = 0x04
+FLAG_PLAY_TOGGLE = 0x08
 
 assert PACKET_SIZE == 52, f"El paquete debe medir exactamente 52 bytes, no {PACKET_SIZE}"
 
@@ -64,6 +68,10 @@ class VCamPacket:
     @property
     def is_recenter(self) -> bool:
         return bool(self.flags & FLAG_RECENTER)
+
+    @property
+    def is_play_toggle(self) -> bool:
+        return bool(self.flags & FLAG_PLAY_TOGGLE)
 
     @property
     def position(self) -> tuple[float, float, float]:
@@ -188,3 +196,28 @@ class SequenceTracker:
             self._last_seq = seq
             return True
         return False
+
+
+def format_beacon(port: int, hostname: str) -> bytes:
+    """Genera un beacon compacto para auto-descubrimiento en red local."""
+    safe_host = hostname.replace("|", "_").strip()[:48] or "blender"
+    return f"{DISCOVERY_PREFIX.decode('ascii')}|{PROTOCOL_VERSION}|{int(port)}|{safe_host}".encode("utf-8")
+
+
+def parse_beacon(data: bytes) -> Optional[tuple[int, str]]:
+    """Parsea una respuesta BCAM_BEACON|version|port|hostname -> (port, hostname)."""
+    try:
+        text = data.decode("utf-8").strip()
+    except UnicodeDecodeError:
+        return None
+    parts = text.split("|", 3)
+    if len(parts) < 4 or parts[0].encode("ascii", "ignore") != DISCOVERY_PREFIX:
+        return None
+    try:
+        version = int(parts[1])
+        port = int(parts[2])
+    except ValueError:
+        return None
+    if version != PROTOCOL_VERSION or not (1024 <= port <= 65535):
+        return None
+    return (port, parts[3])

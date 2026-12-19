@@ -239,5 +239,44 @@ class TestUDPServer(unittest.TestCase):
             server.stop()
 
 
+class TestExtensions(unittest.TestCase):
+    def test_play_toggle_flag(self) -> None:
+        raw = protocol.pack_packet(
+            1, 0.0, 0, 0, 0, 0, 0, 0, 1, flags=protocol.FLAG_PLAY_TOGGLE
+        )
+        pkt = protocol.parse_packet(raw)
+        assert pkt is not None
+        self.assertTrue(pkt.is_play_toggle)
+        self.assertFalse(pkt.is_recording)
+
+    def test_beacon_round_trip(self) -> None:
+        raw = protocol.format_beacon(9000, "DESKTOP-BLENDER")
+        parsed = protocol.parse_beacon(raw)
+        self.assertEqual(parsed, (9000, "DESKTOP-BLENDER"))
+        self.assertIsNone(protocol.parse_beacon(b"INVALID|1|9000|host"))
+        self.assertIsNone(protocol.parse_beacon(b"BCAM_BEACON|1|80|host"))
+
+    def test_axis_locks(self) -> None:
+        solver = math_utils.VCamSolver()
+        cam_pos = math_utils.Vector((1.0, 2.0, 3.0))
+        cam_rot = math_utils.arkit_quat_to_blender(0.0, 0.0, 0.0, 1.0)
+        solver.update(
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0,
+            cam_pos=cam_pos, cam_rot=cam_rot, clutch_active=True,
+        )
+        # Mover en los 3 ejes y rotar, pero bloquear X, Z y rotación
+        q_rot = math_utils.Quaternion((0.0, 1.0, 0.0), math.pi / 4.0)
+        p, r, moved = solver.update(
+            2.0, 5.0, -4.0, q_rot.x, q_rot.y, q_rot.z, q_rot.w,
+            cam_pos=cam_pos, cam_rot=cam_rot, clutch_active=True,
+            lock_x=True, lock_z=True, lock_rot=True,
+        )
+        self.assertTrue(moved)
+        self.assertAlmostEqual(p.x, 1.0, places=5)  # bloqueado
+        self.assertAlmostEqual(p.y, 6.0, places=5)  # libre (-(-4) = +4)
+        self.assertAlmostEqual(p.z, 3.0, places=5)  # bloqueado
+        self.assertAlmostEqual(abs(r.dot(cam_rot)), 1.0, places=5)  # bloqueado
+
+
 if __name__ == "__main__":
     unittest.main()

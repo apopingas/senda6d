@@ -45,6 +45,7 @@ def run_simulator(
     radius: float,
     record: bool,
     simulate_clutch_pause: bool,
+    focal_mm: float = 0.0,
 ) -> None:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     target = (host, port)
@@ -93,7 +94,7 @@ def run_simulator(
                 qz=qz,
                 qw=qw,
                 flags=flags,
-                focal_mm=0.0,
+                focal_mm=focal_mm,
             )
             sock.sendto(pkt, target)
             seq = (seq + 1) & 0xFFFFFFFF
@@ -122,6 +123,12 @@ def main() -> None:
         action="store_true",
         help="Soltar Clutch 2 segundos cada 8 segundos para probar anclaje sin saltos",
     )
+    parser.add_argument(
+        "--focal",
+        type=float,
+        default=0.0,
+        help="Distancia focal en mm para enviar en focal_mm (0 = sin cambio)",
+    )
     args = parser.parse_args()
     run_simulator(
         host=args.host,
@@ -131,6 +138,7 @@ def main() -> None:
         radius=args.radius,
         record=args.rec,
         simulate_clutch_pause=args.clutch_cycle,
+        focal_mm=args.focal,
     )
 
 

@@ -315,6 +315,10 @@ class VCamSolver:
         pos_smoothing: float = 0.0,
         rot_smoothing: float = 0.0,
         dt: float = 1.0 / 60.0,
+        lock_x: bool = False,
+        lock_y: bool = False,
+        lock_z: bool = False,
+        lock_rot: bool = False,
     ) -> tuple[Vector, Quaternion, bool]:
         """Calcula la nueva pose (pos, rot) de la cámara en Blender.
 
@@ -362,7 +366,18 @@ class VCamSolver:
         delta_phone = raw_pos - self.phone_anchor_pos
         delta_world = self.yaw_offset_quat @ (delta_phone * float(movement_scale))
         target_pos = self.camera_anchor_pos + delta_world
-        target_rot = (self.yaw_offset_quat @ raw_rot).normalized()
+        if lock_x:
+            target_pos = Vector((self.camera_anchor_pos.x, target_pos.y, target_pos.z))
+        if lock_y:
+            target_pos = Vector((target_pos.x, self.camera_anchor_pos.y, target_pos.z))
+        if lock_z:
+            target_pos = Vector((target_pos.x, target_pos.y, self.camera_anchor_pos.z))
+
+        target_rot = (
+            self.current_rot.normalized()
+            if (lock_rot and self.current_rot is not None)
+            else (self.yaw_offset_quat @ raw_rot).normalized()
+        )
 
         if self.current_pos is None:
             self.current_pos = target_pos.copy()
@@ -372,7 +387,7 @@ class VCamSolver:
 
         if self.current_rot is None:
             self.current_rot = target_rot.copy()
-        else:
+        elif not lock_rot:
             alpha_rot = smoothing_to_alpha(rot_smoothing, dt)
             self.current_rot = shortest_slerp(self.current_rot, target_rot, alpha_rot)
 

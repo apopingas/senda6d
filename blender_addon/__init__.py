@@ -10,13 +10,13 @@ from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, Po
 from mathutils import Quaternion, Vector
 
 from .math_utils import ORIENTATION_LANDSCAPE, ORIENTATION_PORTRAIT, VCamSolver
-from .protocol import DEFAULT_PORT
+from .protocol import DEFAULT_PORT, DISCOVERY_PORT
 from .udp_server import UDPVCamServer, get_local_lan_ip
 
 bl_info = {
     "name": "VCam 6DOF (iOS ARKit)",
     "author": "apopingas",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > VCam 6DOF",
     "description": "Receptor UDP de 52 bytes para cámara virtual 6DOF desde iPhone sin streaming de video",
@@ -35,11 +35,15 @@ class _RuntimeState:
         self.last_keyframed_frame: Optional[int] = None
         self.last_ui_redraw_time: float = 0.0
         self.timer_registered: bool = False
+        self.prev_play_toggle: bool = False
+        self.prev_recording: bool = False
 
     def reset_tracking(self) -> None:
         self.solver.reset()
         self.last_tick_time = 0.0
         self.last_keyframed_frame = None
+        self.prev_play_toggle = False
+        self.prev_recording = False
 
 
 runtime_state = _RuntimeState()
@@ -72,6 +76,29 @@ def _tag_redraw_view3d() -> None:
                 area.tag_redraw()
 
 
+def _switch_to_camera_view() -> None:
+    wm = bpy.context.window_manager
+    if wm is None:
+        return
+    for window in wm.windows:
+        screen = window.screen
+        if screen is None:
+            continue
+        for area in screen.areas:
+            if area.type == "VIEW_3D":
+                for space in area.spaces:
+                    if space.type == "VIEW_3D":
+                        space.region_3d.view_perspective = "CAMERA"
+                        return
+
+
+def _toggle_timeline_play() -> None:
+    try:
+        bpy.ops.screen.animation_play()
+    except RuntimeError:
+        pass
+
+
 def _timer_callback() -> Optional[float]:
     if not runtime_state.server.is_running:
         runtime_state.timer_registered = False
@@ -96,6 +123,16 @@ def _timer_callback() -> Optional[float]:
 
     if pkt is None or age > 1.0:
         return TIMER_INTERVAL
+
+    # Flanco de subida de Play/Stop desde el iPhone (bit 3)
+    if pkt.is_play_toggle and not runtime_state.prev_play_toggle:
+        _toggle_timeline_play()
+    runtime_state.prev_play_toggle = pkt.is_play_toggle
+
+    # Opcional: iniciar/detener reproducción automáticamente al cambiar REC
+    if settings.auto_play_on_rec and pkt.is_recording != runtime_state.prev_recording:
+        _toggle_timeline_play()
+    runtime_state.prev_recording = pkt.is_recording
 
     cam = _resolve_target_camera(bpy.context)
     if cam is None:
@@ -123,11 +160,21 @@ def _timer_callback() -> Optional[float]:
         pos_smoothing=settings.pos_smoothing,
         rot_smoothing=settings.rot_smoothing,
         dt=dt,
+        lock_x=settings.lock_x,
+        lock_y=settings.lock_y,
+        lock_z=settings.lock_z,
+        lock_rot=settings.lock_rot,
     )
 
     if did_move:
         cam.location = Vector((new_pos.x, new_pos.y, new_pos.z))
         cam.rotation_quaternion = Quaternion((new_rot.w, new_rot.x, new_rot.y, new_rot.z))
+
+    # Aplicar distancia focal en vivo si viene en el paquete (focal_mm > 1.0)
+    lens_updated = False
+    if settings.apply_focal_length and pkt.focal_mm > 1.0:
+        cam.data.lens = max(5.0, min(300.0, float(pkt.focal_mm)))
+        lens_updated = True
 
     # Insertar keyframes únicamente cuando cambia frame_current
     should_record = settings.auto_keyframe_on_rec and pkt.is_recording
@@ -136,6 +183,8 @@ def _timer_callback() -> Optional[float]:
         if cur_frame != runtime_state.last_keyframed_frame:
             cam.keyframe_insert(data_path="location", frame=cur_frame)
             cam.keyframe_insert(data_path="rotation_quaternion", frame=cur_frame)
+            if lens_updated:
+                cam.data.keyframe_insert(data_path="lens", frame=cur_frame)
             runtime_state.last_keyframed_frame = cur_frame
     else:
         runtime_state.last_keyframed_frame = None
@@ -150,6 +199,11 @@ class VCam6DOFSettings(bpy.types.PropertyGroup):
         default=DEFAULT_PORT,
         min=1024,
         max=65535,
+    )
+    enable_discovery: BoolProperty(
+        name="Auto-descubrimiento LAN",
+        description=f"Responde beacons UDP en el puerto {DISCOVERY_PORT} para que el iPhone encuentre tu PC solo",
+        default=True,
     )
     target_camera: PointerProperty(
         name="Cámara",
@@ -190,14 +244,49 @@ class VCam6DOFSettings(bpy.types.PropertyGroup):
         ],
         default=ORIENTATION_LANDSCAPE,
     )
+    apply_focal_length: BoolProperty(
+        name="Aplicar lente (focal_mm)",
+        description="Actualiza la distancia focal de la cámara si el iPhone envía un valor mayor a 0",
+        default=True,
+    )
     auto_keyframe_on_rec: BoolProperty(
         name="Keyframes al grabar (REC)",
         description="Inserta keyframes de posición y rotación cuando REC está activo y cambia frame_current",
         default=True,
     )
+    auto_play_on_rec: BoolProperty(
+        name="Play/Stop automático con REC",
+        description="Inicia o detiene la línea de tiempo automáticamente al pulsar REC en el iPhone",
+        default=False,
+    )
+    auto_camera_view: BoolProperty(
+        name="Vista cámara al iniciar",
+        description="Cambia el Viewport 3D a la vista de cámara al pulsar Start Server",
+        default=True,
+    )
     ignore_clutch: BoolProperty(
         name="Ignorar Clutch (siempre libre)",
         description="Mueve la cámara sin necesidad de mantener pulsado el botón Clutch",
+        default=False,
+    )
+    lock_x: BoolProperty(
+        name="Lock X",
+        description="Bloquea el desplazamiento en el eje X",
+        default=False,
+    )
+    lock_y: BoolProperty(
+        name="Lock Y",
+        description="Bloquea el desplazamiento en el eje Y",
+        default=False,
+    )
+    lock_z: BoolProperty(
+        name="Lock Z",
+        description="Bloquea el desplazamiento vertical (modo dolly / steadicam)",
+        default=False,
+    )
+    lock_rot: BoolProperty(
+        name="Lock Rotación",
+        description="Bloquea la rotación de la cámara",
         default=False,
     )
 
@@ -211,6 +300,8 @@ class VCAM6DOF_OT_StartServer(bpy.types.Operator):
         settings = context.scene.vcam6dof_settings
         runtime_state.cached_lan_ip = get_local_lan_ip()
         runtime_state.reset_tracking()
+        runtime_state.server.enable_discovery = settings.enable_discovery
+        runtime_state.server.discovery_port = DISCOVERY_PORT
 
         cam = _resolve_target_camera(context)
         if cam is not None:
@@ -228,6 +319,9 @@ class VCAM6DOF_OT_StartServer(bpy.types.Operator):
         except OSError as exc:
             self.report({"ERROR"}, f"No se pudo abrir UDP :{settings.port}: {exc}")
             return {"CANCELLED"}
+
+        if settings.auto_camera_view:
+            _switch_to_camera_view()
 
         if not runtime_state.timer_registered:
             bpy.app.timers.register(_timer_callback, first_interval=TIMER_INTERVAL)
@@ -289,6 +383,48 @@ class VCAM6DOF_OT_UseActiveCamera(bpy.types.Operator):
         return {"FINISHED"}
 
 
+class VCAM6DOF_OT_CopyIP(bpy.types.Operator):
+    bl_idname = "vcam6dof.copy_ip"
+    bl_label = "Copy LAN IP"
+    bl_description = "Copia la IP LAN local al portapapeles"
+
+    def execute(self, context: bpy.types.Context) -> set[str]:
+        runtime_state.cached_lan_ip = get_local_lan_ip()
+        context.window_manager.clipboard = runtime_state.cached_lan_ip
+        self.report({"INFO"}, f"IP copiada: {runtime_state.cached_lan_ip}")
+        return {"FINISHED"}
+
+
+class VCAM6DOF_OT_InsertKeyframe(bpy.types.Operator):
+    bl_idname = "vcam6dof.insert_keyframe"
+    bl_label = "Insert Keyframe"
+    bl_description = "Inserta un keyframe de posición, rotación y lente en el fotograma actual"
+
+    def execute(self, context: bpy.types.Context) -> set[str]:
+        cam = _resolve_target_camera(context)
+        if cam is None:
+            self.report({"WARNING"}, "Selecciona una cámara objetivo primero")
+            return {"CANCELLED"}
+        if cam.rotation_mode != "QUATERNION":
+            cam.rotation_mode = "QUATERNION"
+        frame = context.scene.frame_current
+        cam.keyframe_insert(data_path="location", frame=frame)
+        cam.keyframe_insert(data_path="rotation_quaternion", frame=frame)
+        cam.data.keyframe_insert(data_path="lens", frame=frame)
+        self.report({"INFO"}, f"Keyframe insertado en frame {frame}")
+        return {"FINISHED"}
+
+
+class VCAM6DOF_OT_TogglePlay(bpy.types.Operator):
+    bl_idname = "vcam6dof.toggle_play"
+    bl_label = "Play / Pause"
+    bl_description = "Inicia o detiene la reproducción de la línea de tiempo"
+
+    def execute(self, context: bpy.types.Context) -> set[str]:
+        _toggle_timeline_play()
+        return {"FINISHED"}
+
+
 # Importar panel después de definir runtime_state
 from .ui import VCAM6DOF_PT_MainPanel  # noqa: E402
 
@@ -298,6 +434,9 @@ _CLASSES = (
     VCAM6DOF_OT_StopServer,
     VCAM6DOF_OT_SetRestPose,
     VCAM6DOF_OT_UseActiveCamera,
+    VCAM6DOF_OT_CopyIP,
+    VCAM6DOF_OT_InsertKeyframe,
+    VCAM6DOF_OT_TogglePlay,
     VCAM6DOF_PT_MainPanel,
 )
 
