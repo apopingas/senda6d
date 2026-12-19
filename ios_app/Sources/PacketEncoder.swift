@@ -10,6 +10,7 @@ struct VCamPacketEncoder {
     static let flagRec: UInt8 = 0x01
     static let flagClutch: UInt8 = 0x02
     static let flagRecenter: UInt8 = 0x04
+    static let flagPlayToggle: UInt8 = 0x08
 
     // Buffer estático reutilizable de exactamente 52 bytes.
     private var buffer = Data(count: VCamPacketEncoder.packetSize)

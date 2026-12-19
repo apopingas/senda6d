@@ -15,6 +15,7 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
     @Published var isRecording: Bool = false
     @Published var isClutchHeld: Bool = false
     @Published var isClutchLocked: Bool = false
+    @Published var selectedFocalMM: Float = 0.0
     @Published var trackingStateText: String = "Inactivo"
     @Published var formatDescriptionText: String = "-"
     @Published var sentPackets: UInt64 = 0
@@ -32,11 +33,13 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
     private var hzWindowStart: Double = 0.0
     private var hzWindowCount: Int = 0
     private var recenterPulseFrames: Int = 0
+    private var playTogglePulseFrames: Int = 0
 
-    // Copia atómica/protegida de flags para leer desde netQueue sin tocar UI.
+    // Copia protegida de flags/lente para leer desde netQueue sin tocar UI.
     private let stateLock = NSLock()
     private var _flagRec: Bool = false
     private var _flagClutch: Bool = false
+    private var _focalMM: Float = 0.0
 
     override init() {
         super.init()
@@ -65,6 +68,13 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
         syncClutchFlag()
     }
 
+    func setFocalMM(_ focal: Float) {
+        selectedFocalMM = focal
+        stateLock.lock()
+        _focalMM = focal
+        stateLock.unlock()
+    }
+
     private func syncClutchFlag() {
         let active = isClutchHeld || isClutchLocked
         stateLock.lock()
@@ -75,6 +85,12 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
     func triggerRecenter() {
         stateLock.lock()
         recenterPulseFrames = 6
+        stateLock.unlock()
+    }
+
+    func triggerPlayToggle() {
+        stateLock.lock()
+        playTogglePulseFrames = 6
         stateLock.unlock()
     }
 
@@ -205,6 +221,11 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
             flags |= VCamPacketEncoder.flagRecenter
             recenterPulseFrames -= 1
         }
+        if playTogglePulseFrames > 0 {
+            flags |= VCamPacketEncoder.flagPlayToggle
+            playTogglePulseFrames -= 1
+        }
+        let focal = _focalMM
         stateLock.unlock()
 
         let currentSeq = seq
@@ -216,7 +237,7 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
             position: pos,
             rotation: rot,
             flags: flags,
-            focalMM: 0.0
+            focalMM: focal
         )
 
         conn.send(content: data, completion: .contentProcessed({ _ in }))
