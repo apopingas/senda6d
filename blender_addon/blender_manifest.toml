@@ -1,0 +1,15 @@
+schema_version = "1.0.0"
+id = "blender_vcam_6dof"
+version = "1.0.0"
+name = "VCam 6DOF (iOS ARKit)"
+tagline = "Ultralight 6DOF virtual camera receiver for Blender via 52-byte UDP"
+maintainer = "apopingas"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = [
+  "SPDX:MIT",
+]
+tags = ["Camera", "Animation"]
+
+[permissions]
+network = "Receive 6DOF tracking packets over local UDP (default port 9000)"

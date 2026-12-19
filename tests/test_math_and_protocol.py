@@ -195,5 +195,49 @@ class TestMathUtils(unittest.TestCase):
         self.assertGreater(a_slow, 0.0)
 
 
+class TestUDPServer(unittest.TestCase):
+    def test_loopback_receive_and_ordering(self) -> None:
+        import socket
+        import time
+        import udp_server  # noqa: E402
+
+        server = udp_server.UDPVCamServer(host="127.0.0.1", port=0)
+        server.start()
+        try:
+            assert server._sock is not None
+            port = server._sock.getsockname()[1]
+            tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                # Paquete inválido (ignorado)
+                tx.sendto(b"garbage", ("127.0.0.1", port))
+                # Paquete seq=5
+                tx.sendto(
+                    protocol.pack_packet(5, 1.0, 1.0, 2.0, 3.0, 0, 0, 0, 1, flags=protocol.FLAG_CLUTCH),
+                    ("127.0.0.1", port),
+                )
+                # Paquete atrasado seq=3 (ignorado)
+                tx.sendto(
+                    protocol.pack_packet(3, 0.5, 9.0, 9.0, 9.0, 0, 0, 0, 1, flags=0),
+                    ("127.0.0.1", port),
+                )
+                deadline = time.monotonic() + 1.0
+                pkt = None
+                while time.monotonic() < deadline:
+                    pkt, _hz, _age, count = server.get_snapshot()
+                    if pkt is not None:
+                        break
+                    time.sleep(0.01)
+                self.assertIsNotNone(pkt)
+                assert pkt is not None
+                self.assertEqual(pkt.seq, 5)
+                self.assertAlmostEqual(pkt.px, 1.0, places=5)
+                self.assertEqual(count, 1)
+                self.assertTrue(pkt.is_clutch)
+            finally:
+                tx.close()
+        finally:
+            server.stop()
+
+
 if __name__ == "__main__":
     unittest.main()
