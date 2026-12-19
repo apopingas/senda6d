@@ -4,6 +4,18 @@ Todos los cambios notables de **Blender VCam 6DOF** se documentan en este archiv
 
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y este proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-19
+
+### Agregado
+- **Zoom cinematográfico suave (iOS + Blender):**
+  - Barra deslizante continua (`14–135 mm`) con interpolación exponencial suave por fotograma (tanto al deslizar como al cambiar entre presets `24 / 35 / 50 / 85 mm`).
+  - **Pellizco con dos dedos (`MagnificationGesture`)** directamente sobre la zona Clutch para hacer zoom rápido y natural.
+  - Propiedad **`Lens Smoothing`** en el panel N de Blender para interpolar `cam.data.lens` sin saltos.
+- **Mejor rastreo 6DOF de pasos, altura y profundidad:**
+  - Selección inteligente de formato ARKit (`builtInWideAngleCamera` con resolución mínima `>= 1280×720`) y `isAutoFocusEnabled = true` para evitar el fallback 3DOF en interiores.
+  - Soporte de **fusión LiDAR (`.sceneDepth`)** en iPhones Pro compatibilidad con botón **`LiDAR ON/OFF`** (sin renderizado ni malla 3D en pantalla).
+  - Telemetría de **posición en vivo (`X / Y / Z` en metros)** tanto en la pantalla del iPhone como en el panel N de Blender.
+
 ## [1.0.1] - 2026-12-19
 
 ### Cambiado

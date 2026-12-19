@@ -23,8 +23,8 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: Senda6D
-        CFBundleShortVersionString: "1.0.1"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "1.1.0"
+        CFBundleVersion: "4"
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: ""

@@ -15,6 +15,7 @@ struct ContentView: View {
     @StateObject private var engine = VCamEngine()
     @State private var volumeHandler = VolumeButtonHandler()
     @State private var isSearchingLAN = false
+    @State private var pinchStartFocal: Float? = nil
 
     @AppStorage("vcam_host_ip") private var hostIP: String = "192.168.1.100"
     @AppStorage("vcam_port") private var portText: String = "9000"
@@ -27,6 +28,17 @@ struct ContentView: View {
 
     private var volumeMode: VolumeTriggerMode {
         VolumeTriggerMode(rawValue: volumeModeRaw) ?? .off
+    }
+
+    private var zoomSliderBinding: Binding<Double> {
+        Binding(
+            get: {
+                Double(engine.targetFocalMM > 0.5 ? engine.targetFocalMM : VCamEngine.defaultActiveFocalMM)
+            },
+            set: { newVal in
+                engine.setFocalMM(Float(newVal), immediate: false)
+            }
+        )
     }
 
     private func lightHaptic() {
@@ -55,13 +67,28 @@ struct ContentView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VStack(spacing: 12) {
+            VStack(spacing: 11) {
                 // Cabecera discreta de bajo contraste
                 HStack {
                     Text("SENDA6D")
                         .font(.system(size: 13, weight: .semibold, design: .monospaced))
                         .foregroundColor(Color.white.opacity(0.45))
                     Spacer()
+                    if engine.supportsDepth {
+                        Button {
+                            lightHaptic()
+                            engine.useDepthAssist.toggle()
+                        } label: {
+                            Text(engine.useDepthAssist ? "LiDAR ON" : "LiDAR OFF")
+                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(engine.useDepthAssist ? Color.white.opacity(0.14) : Color.white.opacity(0.05))
+                                .foregroundColor(engine.useDepthAssist ? Color.white.opacity(0.8) : Color.white.opacity(0.32))
+                                .cornerRadius(5)
+                        }
+                        .disabled(engine.isStreaming)
+                    }
                     Text(engine.isStreaming ? String(format: "%.0f Hz", engine.actualHz) : "OFF")
                         .font(.system(size: 13, weight: .medium, design: .monospaced))
                         .foregroundColor(engine.isStreaming ? Color.white.opacity(0.65) : Color.white.opacity(0.3))
@@ -124,37 +151,64 @@ struct ContentView: View {
                     }
                 }
 
-                // Selector rápido de distancia focal (focal_mm)
-                HStack(spacing: 6) {
-                    Text("LENS")
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.32))
-                    ForEach(lensPresets, id: \.self) { mm in
-                        let isSelected = abs(engine.selectedFocalMM - mm) < 0.5
-                        Button {
-                            lightHaptic()
-                            engine.setFocalMM(mm)
-                        } label: {
-                            Text(mm == 0 ? "--" : "\(Int(mm))")
-                                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 7)
-                                .background(isSelected ? Color.white.opacity(0.18) : Color.white.opacity(0.05))
-                                .foregroundColor(isSelected ? Color.white.opacity(0.9) : Color.white.opacity(0.38))
-                                .cornerRadius(7)
+                // Selector rápido de distancia focal + barra de zoom suave
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        Text("ZOOM")
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .foregroundColor(Color.white.opacity(0.32))
+                        ForEach(lensPresets, id: \.self) { mm in
+                            let isSelected = (mm == 0)
+                                ? engine.targetFocalMM <= 0.5
+                                : abs(engine.targetFocalMM - mm) < 1.5
+                            Button {
+                                lightHaptic()
+                                engine.setFocalMM(mm, immediate: false)
+                            } label: {
+                                Text(mm == 0 ? "--" : "\(Int(mm))")
+                                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 6)
+                                    .background(isSelected ? Color.white.opacity(0.18) : Color.white.opacity(0.05))
+                                    .foregroundColor(isSelected ? Color.white.opacity(0.9) : Color.white.opacity(0.38))
+                                    .cornerRadius(7)
+                            }
                         }
+                    }
+
+                    HStack(spacing: 10) {
+                        Text("14")
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundColor(Color.white.opacity(0.28))
+                        Slider(
+                            value: zoomSliderBinding,
+                            in: Double(VCamEngine.minFocalMM)...Double(VCamEngine.maxFocalMM)
+                        )
+                        .tint(Color.white.opacity(engine.targetFocalMM > 0.5 ? 0.68 : 0.25))
+                        Text(engine.targetFocalMM > 0.5 ? String(format: "%.0f mm", engine.targetFocalMM) : "OFF")
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundColor(Color.white.opacity(engine.targetFocalMM > 0.5 ? 0.78 : 0.3))
+                            .frame(width: 44, alignment: .trailing)
                     }
                 }
 
-                // Estado mínimo
+                // Estado y posición 6DOF en vivo
                 VStack(spacing: 3) {
-                    Text("Tracking: \(engine.trackingStateText)  ·  \(engine.statusMessage)")
+                    Text("Tracking: \(engine.trackingStateText)")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundColor(
+                            engine.trackingStateText.hasPrefix("Normal")
+                                ? Color.white.opacity(0.68)
+                                : Color.white.opacity(0.38)
+                        )
+                        .lineLimit(1)
+                    Text(engine.positionText)
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.35))
+                        .foregroundColor(Color.white.opacity(0.42))
                         .lineLimit(1)
                     Text("ARKit: \(engine.formatDescriptionText)  ·  Pkts: \(engine.sentPackets)")
                         .font(.system(size: 10, design: .monospaced))
-                        .foregroundColor(Color.white.opacity(0.28))
+                        .foregroundColor(Color.white.opacity(0.26))
                         .lineLimit(1)
                 }
 
@@ -178,7 +232,7 @@ struct ContentView: View {
                         .cornerRadius(12)
                 }
 
-                // Zona principal OLED negra de Clutch (mantener pulsado para mover la cámara)
+                // Zona principal OLED negra: 1 dedo = CLUTCH · 2 dedos = ZOOM suave
                 ZStack {
                     RoundedRectangle(cornerRadius: 18)
                         .stroke(
@@ -196,7 +250,7 @@ struct ContentView: View {
                             .foregroundColor(
                                 engine.effectiveClutch ? Color.white.opacity(0.82) : Color.white.opacity(0.32)
                             )
-                        Text(engine.isClutchLocked ? "(Bloqueado activo)" : "Suelta para reubicar tu mano")
+                        Text(engine.isClutchLocked ? "(Bloqueado · pellizca para zoom)" : "2 dedos para zoom suave")
                             .font(.system(size: 11, design: .monospaced))
                             .foregroundColor(Color.white.opacity(0.24))
                     }
@@ -215,8 +269,25 @@ struct ContentView: View {
                             engine.setClutchHeld(false)
                         }
                 )
+                .simultaneousGesture(
+                    MagnificationGesture()
+                        .onChanged { value in
+                            if pinchStartFocal == nil {
+                                pinchStartFocal = (engine.targetFocalMM > 0.5)
+                                    ? engine.targetFocalMM
+                                    : VCamEngine.defaultActiveFocalMM
+                            }
+                            engine.setFocalFromPinch(
+                                startFocal: pinchStartFocal ?? VCamEngine.defaultActiveFocalMM,
+                                magnification: value
+                            )
+                        }
+                        .onEnded { _ in
+                            pinchStartFocal = nil
+                        }
+                )
 
-                // Controles inferiores: REC, PLAY, HOLD, RECENTER
+                // Controles inferiores: REC, PLAY, HOLD, RESET
                 HStack(spacing: 8) {
                     Button {
                         lightHaptic()

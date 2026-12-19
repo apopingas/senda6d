@@ -3,7 +3,7 @@ window.SENDA_CONFIG = Object.freeze({
   appName: "Senda6D",
   owner: "apopingas",
   repo: "senda6d",
-  version: "1.0.1",
+  version: "1.1.0",
   bundleId: "com.apopingas.senda6d",
   blenderMin: "4.2.0",
   udpPort: 9000,

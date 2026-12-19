@@ -9,14 +9,14 @@ import bpy
 from bpy.props import BoolProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty
 from mathutils import Quaternion, Vector
 
-from .math_utils import ORIENTATION_LANDSCAPE, ORIENTATION_PORTRAIT, VCamSolver
+from .math_utils import ORIENTATION_LANDSCAPE, ORIENTATION_PORTRAIT, VCamSolver, smoothing_to_alpha
 from .protocol import DEFAULT_PORT, DISCOVERY_PORT
 from .udp_server import UDPVCamServer, get_local_lan_ip
 
 bl_info = {
     "name": "Senda6D",
     "author": "apopingas",
-    "version": (1, 0, 1),
+    "version": (1, 1, 0),
     "blender": (4, 2, 0),
     "location": "View3D > Sidebar > Senda6D",
     "description": "Receptor UDP de 52 bytes para cámara virtual 6DOF desde iPhone sin streaming de video",
@@ -170,10 +170,12 @@ def _timer_callback() -> Optional[float]:
         cam.location = Vector((new_pos.x, new_pos.y, new_pos.z))
         cam.rotation_quaternion = Quaternion((new_rot.w, new_rot.x, new_rot.y, new_rot.z))
 
-    # Aplicar distancia focal en vivo si viene en el paquete (focal_mm > 1.0)
+    # Aplicar distancia focal en vivo de forma suave (zoom cinematográfico)
     lens_updated = False
     if settings.apply_focal_length and pkt.focal_mm > 1.0:
-        cam.data.lens = max(5.0, min(300.0, float(pkt.focal_mm)))
+        target_lens = max(5.0, min(300.0, float(pkt.focal_mm)))
+        alpha_lens = smoothing_to_alpha(settings.lens_smoothing, dt)
+        cam.data.lens = cam.data.lens + (target_lens - cam.data.lens) * alpha_lens
         lens_updated = True
 
     # Insertar keyframes únicamente cuando cambia frame_current
@@ -248,6 +250,14 @@ class VCam6DOFSettings(bpy.types.PropertyGroup):
         name="Aplicar lente (focal_mm)",
         description="Actualiza la distancia focal de la cámara si el iPhone envía un valor mayor a 0",
         default=True,
+    )
+    lens_smoothing: FloatProperty(
+        name="Lens Smoothing",
+        description="Suavizado cinematográfico del zoom (0 = instantáneo, 0.85 = muy suave)",
+        default=0.80,
+        min=0.0,
+        max=0.96,
+        subtype="FACTOR",
     )
     auto_keyframe_on_rec: BoolProperty(
         name="Keyframes al grabar (REC)",

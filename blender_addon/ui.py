@@ -58,8 +58,12 @@ class VCAM6DOF_PT_MainPanel(bpy.types.Panel):
                 text="CLUTCH: ON" if pkt.is_clutch else "CLUTCH: HOLD",
                 icon="LOCKED" if not pkt.is_clutch else "UNLOCKED",
             )
+            box_net.label(
+                text=f"Pos: {pkt.px:+.2f}  {pkt.py:+.2f}  {pkt.pz:+.2f} m",
+                icon="EMPTY_ARROWS",
+            )
             if pkt.focal_mm > 1.0:
-                box_net.label(text=f"Lente iPhone: {pkt.focal_mm:.0f} mm", icon="CAMERA_DATA")
+                box_net.label(text=f"Lente iPhone: {pkt.focal_mm:.1f} mm", icon="CAMERA_DATA")
 
         if server.last_error:
             err_box = box_net.box()
@@ -72,6 +76,8 @@ class VCAM6DOF_PT_MainPanel(bpy.types.Panel):
         row_cam.prop(settings, "target_camera", text="")
         row_cam.operator("vcam6dof.use_active_camera", text="", icon="EYEDROPPER")
         box_cam.prop(settings, "apply_focal_length")
+        if settings.apply_focal_length:
+            box_cam.prop(settings, "lens_smoothing")
         box_cam.prop(settings, "auto_camera_view")
 
         # Controles de movimiento y suavizado
