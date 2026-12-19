@@ -50,8 +50,8 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
     private let stateLock = NSLock()
     private var _flagRec: Bool = false
     private var _flagClutch: Bool = false
-    private var _targetFocalMM: Float = 0.0
-    private var _smoothedFocalMM: Float = 0.0
+    private var lockedTargetFocalMM: Float = 0.0
+    private var lockedSmoothedFocalMM: Float = 0.0
 
     override init() {
         super.init()
@@ -89,13 +89,13 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
         targetFocalMM = clamped
 
         stateLock.lock()
-        _targetFocalMM = clamped
+        lockedTargetFocalMM = clamped
         if clamped == 0.0 {
-            _smoothedFocalMM = 0.0
-        } else if immediate || _smoothedFocalMM <= 0.5 {
-            _smoothedFocalMM = clamped
+            lockedSmoothedFocalMM = 0.0
+        } else if immediate || lockedSmoothedFocalMM <= 0.5 {
+            lockedSmoothedFocalMM = clamped
         }
-        let displayVal = _smoothedFocalMM
+        let displayVal = lockedSmoothedFocalMM
         stateLock.unlock()
 
         if clamped == 0.0 || immediate {
@@ -282,17 +282,17 @@ final class VCamEngine: NSObject, ObservableObject, ARSessionDelegate {
         }
 
         // Suavizado exponencial independiente de FPS para un zoom cinematográfico sin saltos.
-        if _targetFocalMM > 0.5 {
-            if _smoothedFocalMM <= 0.5 {
-                _smoothedFocalMM = _targetFocalMM
+        if lockedTargetFocalMM > 0.5 {
+            if lockedSmoothedFocalMM <= 0.5 {
+                lockedSmoothedFocalMM = lockedTargetFocalMM
             } else {
                 let alpha = Float(1.0 - pow(0.84, dt * 60.0))
-                _smoothedFocalMM += (_targetFocalMM - _smoothedFocalMM) * alpha
+                lockedSmoothedFocalMM += (lockedTargetFocalMM - lockedSmoothedFocalMM) * alpha
             }
         } else {
-            _smoothedFocalMM = 0.0
+            lockedSmoothedFocalMM = 0.0
         }
-        let focal = _smoothedFocalMM
+        let focal = lockedSmoothedFocalMM
         stateLock.unlock()
 
         let currentSeq = seq
