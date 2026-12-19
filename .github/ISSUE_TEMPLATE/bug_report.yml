@@ -1,0 +1,27 @@
+name: Bug Report
+description: Reporta un error en el add-on de Blender o en la app iOS
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción del problema
+      description: ¿Qué ocurrió y qué esperabas que ocurriera?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Entorno
+      placeholder: "Ej: Windows 11, Blender 4.2.3, iPhone 14 Pro, iOS 18"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Abrir Blender y activar VCam 6DOF...
+        2. Pulsar Start Server...
+    validations:
+      required: false

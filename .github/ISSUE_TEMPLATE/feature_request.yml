@@ -1,0 +1,18 @@
+name: Feature Request
+description: Propón una mejora manteniendo la filosofía ultraligera
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea o mejora
+      description: Describe claramente qué te gustaría agregar y cómo ayuda al flujo de cámara virtual.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Compatibilidad con la filosofía del proyecto
+      options:
+        - label: No requiere streaming de video hacia el iPhone
+        - label: No agrega motores 3D pesados (ARView/RealityKit/SceneKit)

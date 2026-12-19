@@ -1,0 +1,44 @@
+NOTICE AND LEGAL DISCLAIMERS
+============================
+
+Project: Blender VCam 6DOF
+License: MIT License (see LICENSE)
+
+1. Trademarks and Non-Affiliation
+---------------------------------
+- "Apple", "iPhone", "iOS", "ARKit", "Swift", "SwiftUI", "Xcode", and "App Store"
+  are trademarks or registered trademarks of Apple Inc.
+- "Blender" is a registered trademark of the Blender Foundation.
+- "Sideloadly" and "SideStore" are trademarks of their respective owners.
+- "GitHub" and "GitHub Actions" are trademarks of GitHub, Inc.
+
+This project is an independent, community-developed open-source tool. It is NOT
+affiliated with, sponsored by, endorsed by, or certified by Apple Inc., the
+Blender Foundation, or any other third-party company mentioned in the
+documentation.
+
+2. Privacy and Camera Data Notice
+---------------------------------
+- The iOS application uses Apple's ARKit solely to compute local 6DOF device
+  pose (position and rotation).
+- Camera images are NEVER recorded, saved, uploaded, or streamed over the
+  network.
+- The application sends only fixed 52-byte UDP pose packets directly to the
+  local LAN IP address configured by the user.
+- There is NO analytics, NO advertising, NO tracking, and NO cloud backend.
+
+3. Network & Sideloading Disclaimer
+-----------------------------------
+- The UDP protocol is unencrypted by design to achieve minimal latency on a
+  trusted local Wi-Fi network (LAN). Do NOT expose UDP ports 9000 or 9001
+  directly to the public Internet.
+- Installing unsigned IPA files via sideloading tools (such as Sideloadly or
+  SideStore) is done entirely at the user's own discretion and responsibility,
+  and remains subject to Apple's developer terms and local device policies.
+
+4. Limitation of Liability
+--------------------------
+This software is provided "AS IS", without warranty of any kind, express or
+implied. Use at your own risk. The authors and contributors are not liable for
+any direct, indirect, incidental, or consequential damages arising from the use
+or inability to use this software.
